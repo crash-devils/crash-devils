@@ -5,8 +5,11 @@ const phrDemoOrigin = process.env.PHR_DEMO_ORIGIN?.replace(/\/+$/, "");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
-    if (!phrDemoOrigin) return [];
+    // Case studies are static pages: public/cases/<slug>/index.html
+    const cases = { source: "/cases/:slug", destination: "/cases/:slug/index.html" };
+    if (!phrDemoOrigin) return [cases];
     return [
+      cases,
       // The trailing slash matters: without it the demo and Next.js redirect to each other forever.
       { source: "/phr_demo", destination: `${phrDemoOrigin}/phr_demo/` },
       { source: "/phr_demo/:path*", destination: `${phrDemoOrigin}/phr_demo/:path*` },
