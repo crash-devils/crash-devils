@@ -1,15 +1,6 @@
 // One entry per case study. The page itself is public/cases/<slug>/index.html
 export const CASES = [
   {
-    slug: "gambit",
-    category: "Security",
-    title: "Gambit: cyber resilience platform for enterprises",
-    description: "Global backup scheduling, a business application model and Jira integration.",
-    stack: "React / Next.js / TypeScript / GraphQL",
-    image: "/cases/gambit/images/gambit-resilience-posture.webp",
-    alt: "Gambit platform interface",
-  },
-  {
     slug: "playworks",
     category: "Connected TV",
     title: "Play.Works: software for TVs and set-top boxes",
@@ -63,6 +54,15 @@ export const CASES = [
     image: "/cases/car-devils/assets/report.webp",
     alt: "Car-Devils mobile inspection report for a Range Rover Velar with an overall condition score",
     position: "center 35%",
+  },
+  {
+    slug: "gambit",
+    category: "Security",
+    title: "Gambit: cyber resilience platform for enterprises",
+    description: "Global backup scheduling, a business application model and Jira integration.",
+    stack: "React / Next.js / TypeScript / GraphQL",
+    image: "/cases/gambit/images/gambit-resilience-posture.webp",
+    alt: "Gambit platform interface",
   },
   {
     slug: "job-devils",
