@@ -1,5 +1,17 @@
+// Origin of the separately deployed PHR demo, e.g. https://phr-demo.vercel.app
+// Without it /phr_demo is simply not served. Read at build time: redeploy after changing it.
+const phrDemoOrigin = process.env.PHR_DEMO_ORIGIN?.replace(/\/+$/, "");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    if (!phrDemoOrigin) return [];
+    return [
+      // The trailing slash matters: without it the demo and Next.js redirect to each other forever.
+      { source: "/phr_demo", destination: `${phrDemoOrigin}/phr_demo/` },
+      { source: "/phr_demo/:path*", destination: `${phrDemoOrigin}/phr_demo/:path*` },
+    ];
+  },
   async redirects() {
     return [
       { source: "/contact", destination: "/#contact", permanent: true },
