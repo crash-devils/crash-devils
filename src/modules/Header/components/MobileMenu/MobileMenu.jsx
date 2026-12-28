@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { MOBILE_NAV_LINKS } from "../../constants";
 
 export default function MobileMenu({ isOpen, onClose }) {
   const handleClick = (e, href) => {
-    e.preventDefault();
     onClose();
+    if (href?.startsWith("/")) return;
+    e.preventDefault();
     if (!href) return;
     const id = href.replace("#", "");
     setTimeout(() => {
@@ -32,14 +34,14 @@ export default function MobileMenu({ isOpen, onClose }) {
       </div>
       <nav className="flex flex-col gap-6 pt-10">
         {MOBILE_NAV_LINKS.map(({ label, href }) => (
-          <a
+          <Link
             key={label}
             href={href ?? "#"}
             onClick={(e) => handleClick(e, href)}
             className="font-[family-name:var(--font-geist-mono)] text-[rgba(248,239,239,1)] text-2xl uppercase tracking-wide hover:opacity-75 transition-opacity cursor-pointer"
           >
             / {label}
-          </a>
+          </Link>
         ))}
       </nav>
     </div>

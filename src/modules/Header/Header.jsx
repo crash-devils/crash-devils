@@ -19,17 +19,18 @@ export default function Header() {
       <header className="hidden min-[1199px]:flex items-start justify-between px-20 max-[1200px]:px-5 pt-8">
         <nav className="flex flex-col gap-1">
           {NAV_LINKS.map(({ label, href }) => (
-            <a
+            <Link
               key={href}
               href={href}
               onClick={(e) => {
+                if (!href.startsWith("#")) return;
                 e.preventDefault();
                 scrollTo(href);
               }}
               className="font-[family-name:var(--font-geist-mono)] text-[rgba(248,239,239,1)] text-xs uppercase tracking-wide hover:opacity-75 transition-opacity cursor-pointer"
             >
               / {label}
-            </a>
+            </Link>
           ))}
         </nav>
 
