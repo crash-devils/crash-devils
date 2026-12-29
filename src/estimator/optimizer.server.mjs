@@ -114,7 +114,7 @@ export function optimizeSelection(originalSelection, target, rawPrioritisation, 
         deferred: new Map(),
         simplified: new Map(),
         platformDropped: null,
-        rapid: false
+        rapid: original.approach === "rapid"
     };
     const met = ()=>scopeStartingPrice(computeEstimate(state.selection, config)) <= target;
     const labelOf = (id)=>CATALOG_BY_ID.get(id)?.label ?? id;
@@ -219,7 +219,7 @@ export function buildOptimization(originalSelection, budget, rawPrioritisation, 
         approach: "standard"
     };
     const start = startingPriceFor(original, config, rawPrioritisation);
-    const originalEstimate = start.internal;
+    const originalEstimate = start.publicInternal;
     const baseline = start.amount;
     const floorAmount = budgetFloor(baseline);
     if (isBelowFloor(baseline, budget)) {
@@ -237,10 +237,19 @@ export function buildOptimization(originalSelection, budget, rawPrioritisation, 
             message: `That is not lower than your estimated starting price (from ${eur(baseline)}). Enter a lower amount.`
         };
     }
-    const allowRapid = (1 - target / baseline) * 100 >= RAPID_DELIVERY.minReductionPct;
-    const applied = optimizeSelection(original, target, rawPrioritisation, config, {
-        allowRapid
-    });
+    // The visitor is reducing the displayed first release, not the original
+    // (more expensive) full scope. Never restore deferred work or standard discovery.
+    const baselineScope = start.applied;
+    const allowRapid = baselineScope.selection.approach === "rapid" ||
+        (baseline - target) * 100 >= baseline * RAPID_DELIVERY.minReductionPct;
+    const delta = optimizeSelection(baselineScope.selection, target, rawPrioritisation, config, {allowRapid});
+    const retained = new Set(delta.selection.modules.filter(m => m.phase === "mvp").map(m => m.id));
+    const applied = {
+        ...delta,
+        deferred: new Map([...baselineScope.deferred, ...delta.deferred]),
+        simplified: new Map([...baselineScope.simplified, ...delta.simplified].filter(([id]) => retained.has(id))),
+        platformDropped: delta.platformDropped ?? baselineScope.platformDropped
+    };
     const lean = computeEstimate(applied.selection, config);
     const leanStart = scopeStartingPrice(lean);
     const status = leanStart > target ? "infeasible" : "fits";
@@ -281,16 +290,16 @@ export function buildOptimization(originalSelection, budget, rawPrioritisation, 
             `Only ${applied.platformDropped === "mobile" ? "the web app" : "the mobile app"} is built in the first release.`
         ] : [],
         ...applied.deferred.size > 0 ? [
-            `${applied.deferred.size} feature${applied.deferred.size === 1 ? " is" : "s are"} moved to Phase 2 and not available at launch.`
+            `${applied.deferred.size} feature${applied.deferred.size === 1 ? " is" : "s are"} in Phase 2 and not available at launch (including work deferred in the starting estimate).`
         ] : [],
         applied.rapid ? "Essential testing, security, architecture and deployment standards are preserved. Quality and delivery standards remain unchanged." : "Testing, security, design and project standards are the same as in the original estimate. Quality and delivery standards remain unchanged."
     ];
     const mustLabels = applied.prioritisation.items.filter((i)=>i.priority === "must" && !CATALOG_BY_ID.get(i.id)?.protected).map((i)=>CATALOG_BY_ID.get(i.id)?.label ?? i.id).slice(0, 4);
     let explanation;
     if (status === "fits") {
-        explanation = `This leaner first version meets your target: its starting price (from ${eur(leanStart)}) is at or below ${eur(target)}. It is the estimate for this reduced scope, not a discount on the original, and it remains a starting price.`;
+        explanation = `The first-release scope below meets your target: its starting price (from ${eur(leanStart)}) is at or below ${eur(target)}. This remains a preliminary starting estimate based on the scope shown.`;
     } else {
-        explanation = `Your target of ${eur(target)} is not met. The smallest version of this product we could responsibly build starts from ${eur(leanStart)}. Going lower would mean dropping ${mustLabels.length > 0 ? mustLabels.join(", ").toLowerCase() : "core features"} or required security and testing, so we have not done that. The scope below is the minimum realistic release, and the alternatives show what is possible for less. Your target is a budget goal, not something we can promise to deliver for.${leanStart > baseline ? ` This is above the original starting price (from ${eur(baseline)}), because that figure assumes simpler versions of features this product may not be able to do without.` : ""}`;
+        explanation = `Your target of ${eur(target)} is not met. The lowest starting price we can calculate for the core scope is ${eur(leanStart)}. Going lower would mean dropping ${mustLabels.length > 0 ? mustLabels.join(", ").toLowerCase() : "core features"} or required security and testing, so we have not done that. The scope below is the minimum release estimated by this calculator; the alternatives show other ways to begin. Your target is a budget goal, not something we can promise to deliver for.`;
     }
     const alternatives = [];
     if (status === "infeasible") {
