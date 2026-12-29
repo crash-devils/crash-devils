@@ -147,6 +147,7 @@ export default function Footer() {
                   { label: "About", id: "about" },
                   { label: "Technology", id: "technology" },
                   { label: "MVP Development", href: "/mvp-development" },
+                  { label: "MVP Calculator", href: "/mvp-calculator" },
                   { label: "Cases", href: "/cases" },
                   // { label: "Blog", id: "blog" },
                   { label: "Contact", id: "contact" },

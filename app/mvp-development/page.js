@@ -87,7 +87,7 @@ export default function MVPDevelopmentPage() {
               Turn an idea into a working product for real users. Focus on the features that prove your business, agree on the scope, and launch without unnecessary development.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
-              <Link href="/#contact" className="inline-flex min-h-12 items-center bg-orange px-6 py-3 font-medium text-[#101010] transition-colors hover:bg-[#ff8535]">Discuss your MVP</Link>
+              <Link href="/mvp-calculator" className="inline-flex min-h-12 items-center bg-orange px-6 py-3 font-medium text-[#101010] transition-colors hover:bg-[#ff8535]">Estimate my MVP</Link>
               <Link href="/cases" className="border-b border-white/40 py-2 text-sm transition-colors hover:border-orange hover:text-orange">View our work</Link>
             </div>
           </div>
