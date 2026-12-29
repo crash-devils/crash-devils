@@ -44,7 +44,7 @@ export async function POST(request){
    return json({kind:"estimate",brief,estimate,token});
   }
   const state=verifyState(input.token);
-  if(!state||state.scope.version!==2)return err("This estimate has expired or changed. Please calculate it again.",400);
+  if(!state||state.scope.version!==3)return err("This estimate has expired or changed. Please calculate it again.",400);
   if(action==="optimize"){
    const budget=readBudget(input.budget);
    if(!budget)return err("Enter a positive budget or reduction.",400);
@@ -71,7 +71,9 @@ export async function POST(request){
     "Public starting price: "+euro(estimate.startingPrice),
     "Original internal estimate: "+euro(initial.internal.investment.min)+"–"+euro(initial.internal.investment.max)+"; "+initial.internal.totalHours.min+"–"+initial.internal.totalHours.max+" hours",
     "Selected scope internal estimate: "+euro(lean.investment.min)+"–"+euro(lean.investment.max)+"; "+lean.totalHours.min+"–"+lean.totalHours.max+" hours",
-    "Original engineering breakdown:\n"+state.scope.packages.map(p=>p.title+": "+p.minHours+"–"+p.maxHours+" hours; "+p.effortBasis).join("\n"),
+    "Shared engineering (counted once):\n"+state.scope.sharedComponents.map(c=>c.title+": "+c.minHours+"–"+c.maxHours+" hours; "+c.implementation).join("\n"),
+    "Incremental engineering breakdown:\n"+state.scope.packages.map(p=>p.title+": "+p.minHours+"–"+p.maxHours+" marginal hours; "+p.effortBasis+"; shared: "+p.sharedComponentIds.join(", ")).join("\n"),
+    "Delivery breakdown:\n"+initial.internal.lines.map(l=>l.label+": "+l.minHours+"–"+l.maxHours+" hours").join("\n"),
     ...(state.budget?["Budget request: "+state.budget.kind+" "+state.budget.value]:[]),
     "Product scope:\n"+estimate.blocks.map(b=>b.title+"\n"+b.features.map(f=>"- "+f.title+": "+f.description).join("\n")).join("\n"),
     "Later: "+estimate.later.map(l=>l.label+" — "+l.note).join("\n"),

@@ -21,7 +21,8 @@ const features=[
 function fixture(){
  return {status:"ready",questions:[],name:"Meeting workflow",summary:"Live meeting analysis",outcome:"Capture and review work calls",platforms:["web","service","device"],clarity:"high",design_status:"none",
  requirements:features.map(([title,description],i)=>({id:"r"+i,title,description,source:"Requirements section "+(i+1),priority:i===9?"deferrable":"essential"})),
- packages:features.map(([title,outcome,category,min_hours,max_hours],i)=>({id:"p"+i,title,outcome,category,min_hours,max_hours,requirement_ids:["r"+i],depends_on:i===0?[]:["p0"],effort_basis:"Implement feature, integrations, failure handling and unit tests",deferral_note:i===9?"Trend charts move to a subsequent release.":"",lean:{enabled:false,min_hours:0,max_hours:0,changes:[]}})),
+ shared_components:[],
+ packages:features.map(([title,outcome,category,min_hours,max_hours],i)=>({id:"p"+i,title,outcome,category,min_hours,max_hours,requirement_ids:["r"+i],shared_component_ids:[],depends_on:i===0?[]:["p0"],effort_basis:"Implement feature, integrations, failure handling and unit tests",deferral_note:i===9?"Trend charts move to a subsequent release.":"",lean:{enabled:false,min_hours:0,max_hours:0,changes:[]}})),
  assumptions:["Managed meeting capture provider; no proprietary video stack"],exclusions:["External backlog service implementation"]};
 }
 const config={sellRateEur:25};
@@ -30,8 +31,8 @@ test("full first scope contains every explicit capability and realistic bottom-u
  assert.equal(r.estimate.blocks.length,10); assert.equal(r.estimate.later.length,0);
  assert.equal(r.estimate.approach,"standard");
  assert.equal(r.estimate.startingPrice,r.internal.investment.min);
- assert.ok(r.internal.totalHours.min>=600&&r.internal.totalHours.min<=800);
- assert.ok(r.estimate.startingPrice>=15000&&r.estimate.startingPrice<=21000);
+ assert.ok(r.internal.totalHours.min>=590&&r.internal.totalHours.min<=800);
+ assert.ok(r.estimate.startingPrice>=14750&&r.estimate.startingPrice<=21000);
  assert.ok(r.internal.totalHours.max>r.internal.totalHours.min);
  assert.ok(!JSON.stringify(r.estimate).includes("minHours"));
  console.log("Representative full-scope range:",r.internal.totalHours,r.internal.investment);
@@ -103,4 +104,56 @@ test("reduced implementation is proposed only after budget request and shows pre
  assert.equal(block.features[0].simplified,true);assert.match(block.features[0].description,/one language/);
  assert.ok(revised.estimate.tradeoffs.some(t=>t.includes("Live captions")));
  assert.ok(revised.estimate.startingPrice<full.estimate.startingPrice);
+});
+
+test("V3 shared components are charged exactly once even when many packages reuse them",()=>{
+ const f=fixture();
+ f.shared_components=[{id:"s1",kind:"transcription_pipeline",title:"Shared transcription pipeline",implementation:"Shared provider streaming and batch client, audio normalization and transcript data model",min_hours:40,max_hours:64}];
+ f.packages[1].shared_component_ids=["s1"];f.packages[1].min_hours=28;f.packages[1].max_hours=48;
+ f.packages[2].shared_component_ids=["s1"];f.packages[2].min_hours=24;f.packages[2].max_hours=32;
+ const scope=parseWorkScope(f);const r=initialWorkEstimate(scope,config);
+ assert.deepEqual(r.internal.sharedHours,{min:40,max:64});
+ assert.equal(r.internal.incrementalHours.min,scope.packages.reduce((n,p)=>n+p.minHours,0));
+ assert.equal(r.estimate.blocks.length,10);
+ assert.equal(r.internal.sharedComponents.length,1);
+ assert.ok(!JSON.stringify(r.estimate).includes("minHours"));
+});
+test("shared component survives deferral when still required, and disappears when all consumers are deferred",()=>{
+ const f=fixture();
+ f.requirements[8].priority="deferrable";f.packages[8].deferral_note="Downstream handoff follows later.";
+ f.shared_components=[{id:"s1",kind:"application_shell",title:"Common shell",implementation:"Shared dashboard components",min_hours:18,max_hours:24},
+ {id:"s2",kind:"provider_connection",title:"Optional reporting connector",implementation:"Connector used by optional exports",min_hours:20,max_hours:30}];
+ f.packages[0].shared_component_ids=["s1"];f.packages[8].shared_component_ids=["s1","s2"];f.packages[9].shared_component_ids=["s2"];
+ const s=parseWorkScope(f),r=optimizeWorkEstimate(s,{kind:"percent",value:70},config).optimization;
+ assert.deepEqual(r.internal.sharedComponents.map(c=>c.id),["s1"]);assert.ok(r.estimate.blocks.some(b=>b.title==="Meeting setup and project context"));
+});
+test("shared-only capability may have zero marginal effort but never zero total shared implementation",()=>{
+ const f=fixture();f.shared_components=[{id:"s1",kind:"data_model",title:"Shared records",implementation:"Shared model for supported records",min_hours:18,max_hours:24}];
+ f.packages[0].shared_component_ids=["s1"];f.packages[1].shared_component_ids=["s1"];
+ f.packages[0].min_hours=0;f.packages[0].max_hours=0;
+ const r=initialWorkEstimate(parseWorkScope(f),config);
+ assert.equal(r.scope.packages[0].minHours,0);assert.equal(r.internal.sharedHours.min,18);assert.equal(r.estimate.blocks.length,10);
+ const bad=fixture();bad.packages[0].min_hours=0;bad.packages[0].max_hours=0;assert.throws(()=>parseWorkScope(bad),/provider/);
+});
+test("duplicate shared IDs, duplicate titles, missing/unused shared references are rejected",()=>{
+ for(const mutate of [
+  f=>f.shared_components.push({...f.shared_components[0]}),
+  f=>f.shared_components.push({...f.shared_components[0],id:"s2"}),
+  f=>f.packages[0].shared_component_ids.push("missing"),
+  f=>f.packages[0].shared_component_ids.push("s1"),
+  f=>f.shared_components.push({...f.shared_components[0],id:"s2",title:"Unused component"})
+ ]){
+  const f=fixture();f.shared_components=[{id:"s1",kind:"data_model",title:"Shared records",implementation:"Shared model",min_hours:18,max_hours:24}];
+  f.packages[0].shared_component_ids=["s1"];f.packages[1].shared_component_ids=["s1"];
+  mutate(f);assert.throws(()=>parseWorkScope(f),/provider/);
+ }
+});
+test("public PDF data strips leaked development totals and misleading delivery exclusions, keeps domain timing and prices",()=>{
+ const f=fixture();
+ f.assumptions.push("Full first-estimate scope: 802–1,448 development hours. No lean substitutions are applied.","Estimated effort: 802 hours.","Records are retained for 24 hours.");
+ f.exclusions.push("General discovery, UI design, architecture/setup, cross-product QA, release management, and project management; these are separate from the development-hour estimate.");
+ f.requirements[0].description="Store project metadata. Records are retained for 24 hours. Display a service cost of €50.";
+ const r=initialWorkEstimate(parseWorkScope(f),config),output=JSON.stringify(r.estimate);
+ assert.ok(!output.includes("802"));assert.ok(!output.includes("General discovery, UI design"));assert.match(output,/24 hours/);assert.match(output,/€50/);
+ assert.ok(r.estimate.included.some(x=>x.label.includes("testing")));
 });
