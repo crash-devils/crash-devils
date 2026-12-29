@@ -105,8 +105,6 @@ function Quote({token,onClose}){
 export default function Estimator(){
  const [available,setAvailable]=useState(null),[idea,setIdea]=useState(""),[started,setStarted]=useState(false),[files,setFiles]=useState([]),[answers,setAnswers]=useState([]),[question,setQuestion]=useState(null),[answer,setAnswer]=useState(""),[picked,setPicked]=useState([]),[out,setOut]=useState(null),[adjusted,setAdjusted]=useState(null),[budgetOpen,setBudgetOpen]=useState(false),[quoteOpen,setQuoteOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[copy,setCopy]=useState("");
  const fileRef=useRef([]),loading=useRef(false),end=useRef(null),generation=useRef(0);
- const trackedOpen=useRef(false);
- useEffect(()=>{if(!trackedOpen.current){trackedOpen.current=true;trackEvent("mvp_estimator_open");}},[]);
  useEffect(()=>{let mounted=true;fetch(API,{cache:"no-store"}).then(r=>r.json()).then(r=>{if(mounted)setAvailable(r.available===true);}).catch(()=>{if(mounted)setAvailable(false);});return()=>{mounted=false;};},[]);
  useEffect(()=>{fileRef.current=files;},[files]);
  useEffect(()=>{if(started)end.current?.scrollIntoView({behavior:"smooth",block:"end"});},[question,out,adjusted,started]);
@@ -131,6 +129,7 @@ export default function Estimator(){
  const canStart=(idea.trim().length>=LIMITS.ideaMin||readyFiles.length>0)&&!fileBusy&&!fileErrors;
  async function run(nextAnswers,finalize=false){
    if(loading.current||fileBusy||fileErrors||available!==true)return;
+   if(!started)trackEvent("mvp_estimate_started");
    loading.current=true;setBusy(true);setError("");setStarted(true);
    try{
     const result=await request("converse",{idea,answers:nextAnswers,attachments:readyFiles,finalize});
@@ -172,7 +171,7 @@ export default function Estimator(){
     {adjusted&&<div className="mb-4 rounded-xl border border-white/15 p-4 text-sm"><strong className={adjusted.optimization.status==="fits"?"text-green-300":"text-orange"}>{adjusted.optimization.status==="fits"?"Budget target met":"Budget target not met"}</strong><p className="mt-2 leading-relaxed text-muted">{adjusted.optimization.explanation}</p></div>}
     <PublicEstimate brief={out.brief} estimate={visible}/>
     {adjusted?.optimization.alternatives?.length>0&&<section className="mt-6"><h3 className="text-xl">Other options</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{adjusted.optimization.alternatives.map(a=><div key={a.id} className="rounded-xl border border-white/10 p-4"><p className="font-medium">{a.title}</p>{a.startingPrice!==null&&<p className="mt-1 text-orange">from {euro(a.startingPrice)}</p>}<p className="mt-2 text-sm text-muted">{a.description}</p></div>)}</div></section>}
-    <div className="mvp-no-print mt-7 space-y-4"><div className="flex flex-wrap gap-3"><button type="button" className={primary} disabled={busy} onClick={()=>setQuoteOpen(v=>!v)}>Discuss my MVP</button><button type="button" className={secondary} disabled={busy} onClick={()=>setBudgetOpen(v=>!v)}>My budget is lower</button><button type="button" className={secondary} onClick={copyEstimate}>Copy summary</button><button type="button" className={secondary} onClick={()=>window.print()}>Print / Save PDF</button><button type="button" className={secondary} disabled={busy} onClick={()=>{setStarted(false);setOut(null);setAdjusted(null);setQuestion(null);setAnswers([]);setError("");}}>Revise idea</button></div>{copy&&<p role="status" className="text-xs text-muted">{copy}</p>}{budgetOpen&&<Budget baseline={out.estimate.startingPrice} onOptimize={optimize} busy={busy}/>}
+    <div className="mvp-no-print mt-7 space-y-4"><div className="flex flex-wrap gap-3"><button type="button" className={primary} disabled={busy} onClick={()=>setQuoteOpen(v=>!v)}>Discuss my MVP</button><button type="button" className={secondary} disabled={busy} onClick={()=>{if(!budgetOpen)trackEvent("mvp_budget_requested");setBudgetOpen(v=>!v);}}>My budget is lower</button><button type="button" className={secondary} onClick={copyEstimate}>Copy summary</button><button type="button" className={secondary} onClick={()=>window.print()}>Print / Save PDF</button><button type="button" className={secondary} disabled={busy} onClick={()=>{setStarted(false);setOut(null);setAdjusted(null);setQuestion(null);setAnswers([]);setError("");}}>Revise idea</button></div>{copy&&<p role="status" className="text-xs text-muted">{copy}</p>}{budgetOpen&&<Budget baseline={out.estimate.startingPrice} onOptimize={optimize} busy={busy}/>}
     {quoteOpen&&<Quote key={token} token={token} onClose={()=>setQuoteOpen(false)}/>}</div></>}
     <div ref={end}/></main>}
    <footer className="mvp-no-print px-5 py-5 text-center text-xs text-muted"><Link href="/" className="hover:text-offwhite">Crashdevils.com</Link> · <Link href="/mvp-development-cost" className="hover:text-offwhite">MVP cost guide</Link> · <a href="mailto:info@crashdevils.com" className="hover:text-offwhite">Contact</a></footer>
