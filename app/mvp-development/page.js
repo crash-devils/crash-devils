@@ -69,11 +69,12 @@ export default function MVPDevelopmentPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <section className="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(ellipse_at_75%_5%,rgba(188,74,19,0.5),transparent_58%)]">
         <div className="mx-auto max-w-[1440px] px-5 min-[1200px]:px-20">
-          <header className="flex items-center justify-between gap-5 py-8">
+          <header className="flex flex-wrap items-center justify-between gap-5 py-8">
             <Link href="/" aria-label="Crash Devils home">
               <Image src="/assets/logoWithText.svg" alt="Crash Devils" width={171} height={30} priority className="h-auto w-[145px] sm:w-[171px]" />
             </Link>
-            <nav aria-label="Main navigation" className="flex items-center gap-4 font-mono text-xs uppercase text-offwhite sm:gap-8">
+            <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase text-offwhite sm:gap-8">
+              <Link href="/services" className="hover:text-orange">/ Services</Link>
               <Link href="/cases" className="hover:text-orange">/ Cases</Link>
               <Link href="/#contact" className="hover:text-orange">/ Contact</Link>
             </nav>

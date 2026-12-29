@@ -6,6 +6,9 @@ import Feature from "@/modules/Feature";
 //import Cases from "@/modules/Cases";
 //import Blog from "@/modules/Blog";
 import Footer from "@/modules/Footer";
+import ServicesSection from "@/modules/Services/ServicesSection";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -15,6 +18,7 @@ export default function Home() {
         <Hero />
         <About />
       </div>
+      <ServicesSection />
       <Technology />
       <Feature />
       {/* <Cases /> */}

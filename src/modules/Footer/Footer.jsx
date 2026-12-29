@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Button from "@/shared/components/Button";
 import Dialog from "@/shared/components/Dialog";
+import { trackEvent } from "@/shared/analytics.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,14 +28,13 @@ export default function Footer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email,
-          subject: "Newsletter Subscription",
-          message: `New newsletter subscription from: ${email}`,
+          kind: "newsletter",
+          email: email.trim(),
         }),
       });
-      if (res.ok) setSubmitted(true);
+      const data = await res.json();
+      if (res.ok && data.success === true) { setSubmitted(true); trackEvent("newsletter_request_received"); }
       else {
-        const data = await res.json();
         setError(data.error || "Something went wrong.");
       }
     } catch {
@@ -46,7 +46,7 @@ export default function Footer() {
 
   return (
     <footer className="relative w-full">
-      <div className="relative flex flex-col items-center text-center gap-15 overflow-hidden py-40">
+      <div id="contact" className="relative flex flex-col items-center text-center gap-15 overflow-hidden px-5 py-40">
         {/* Background SVGs — desktop / mobile */}
         <Image
           src="/assets/footer-desktop.svg"
@@ -111,7 +111,6 @@ export default function Footer() {
       </div>
 
       <div
-        id="contact"
         className="flex justify-between px-20 max-[1200px]:px-5 max-[1200px]:flex-col max-[1200px]:gap-10"
       >
         <div className="flex flex-col gap-4 max-[1200px]:flex max-[1200px]:flex-col-reverse">
@@ -146,6 +145,7 @@ export default function Footer() {
                   { label: "Home", id: "home" },
                   { label: "About", id: "about" },
                   { label: "Technology", id: "technology" },
+                  { label: "Services", href: "/services" },
                   { label: "MVP Development", href: "/mvp-development" },
                   { label: "MVP Calculator", href: "/mvp-calculator" },
                   { label: "Cases", href: "/cases" },
@@ -201,9 +201,9 @@ export default function Footer() {
                   <span className="font-[family-name:var(--font-geist-mono)] text-[12px] uppercase tracking-widest text-[rgba(168,168,168,1)]">
                     / EMAIL
                   </span>
-                  <p className="font-[family-name:var(--font-geist)] text-[32px] font-normal text-[rgba(248,239,239,1)]">
+                  <a href="mailto:info@crashdevils.com" className="font-[family-name:var(--font-geist)] break-all text-[clamp(1.25rem,3vw,2rem)] font-normal text-[rgba(248,239,239,1)] hover:text-orange">
                     info@crashdevils.com
-                  </p>
+                  </a>
                 </div>
 
                 {/* Phone */}
@@ -222,24 +222,24 @@ export default function Footer() {
               {/* Newsletter */}
               <form onSubmit={handleSubmit} className="flex flex-col gap-2">
                 <span className="font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-widest text-[rgba(168,168,168,1)]">
-                  SUBSCRIBE TO OUR NEWSLETTER
+                  REQUEST EMAIL UPDATES
                 </span>
                 {submitted ? (
                   <p className="font-[family-name:var(--font-geist)] text-[14px] text-[rgba(168,168,168,1)]">
-                    You're subscribed!
+                    Update request received.
                   </p>
                 ) : (
                   <>
-                    <div className="flex flex-row items-center bg-[rgba(26,26,29,1)] border border-[rgba(248,239,239,0.1)] rounded-xl p-[5px] gap-2 w-[316px]">
+                    <div className="flex flex-row items-center bg-[rgba(26,26,29,1)] border border-[rgba(248,239,239,0.1)] rounded-xl p-[5px] gap-2 w-full max-w-[316px]">
                       <input
-                        type="email"
+                        type="email" required maxLength={254} aria-label="Email address" autoComplete="email"
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
                           setError("");
                         }}
                         placeholder="Email address"
-                        className="flex-1 bg-transparent text-[14px] text-[rgba(248,239,239,1)] placeholder:text-[rgba(168,168,168,1)] font-[family-name:var(--font-geist)] outline-none pl-3"
+                        className="min-w-0 flex-1 bg-transparent text-[14px] text-[rgba(248,239,239,1)] placeholder:text-[rgba(168,168,168,1)] font-[family-name:var(--font-geist)] outline-none pl-3"
                       />
                       <Button
                         variant="light"

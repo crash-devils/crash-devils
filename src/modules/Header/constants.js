@@ -1,6 +1,7 @@
 export const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "/services" },
   { label: "MVP Development", href: "/mvp-development" },
   { label: "MVP Calculator", href: "/mvp-calculator" },
   { label: "Technology", href: "#technology" },
@@ -11,6 +12,7 @@ export const NAV_LINKS = [
 export const MOBILE_NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "/services" },
   { label: "MVP Development", href: "/mvp-development" },
   { label: "MVP Calculator", href: "/mvp-calculator" },
   { label: "Technology", href: "#technology" },

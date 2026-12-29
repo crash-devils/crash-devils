@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Widget from "@/shared/components/Widget";
 import Dialog from "@/shared/components/Dialog";
 
@@ -10,7 +11,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="w-full px-20 max-[1200px]:px-5 flex flex-col gap-70 max-[1200px]:gap-90"
+      className="w-full px-20 max-[1200px]:px-5 flex flex-col gap-70 max-[1200px]:gap-16"
     >
       <div className="flex justify-end">
         <p className="max-w-73 font-normal font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] text-[16px] text-right leading-relaxed">
@@ -19,11 +20,11 @@ export default function Hero() {
         </p>
       </div>
       <div className="flex flex-col gap-5">
-        <p className="max-w-[80%] mx-auto text-center font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] font-normal text-[38px] leading-[1.2]">
+        <p className="max-w-[80%] max-[600px]:max-w-full mx-auto text-center font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] font-normal text-[38px] max-[600px]:text-[28px] leading-[1.2]">
           We help founders and businesses turn ideas into launch-ready digital
           products, with a focused MVP built for real users.
         </p>
-        <p className="max-w-[80%] mx-auto text-center font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] font-normal text-[16px] leading-[1.2]">
+        <p className="max-w-[80%] max-[600px]:max-w-full mx-auto text-center font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] font-normal text-[16px] leading-[1.2]">
           Start with the features that matter. Validate your idea, launch faster,
           and keep developing the product with the same team.
         </p>
@@ -35,9 +36,10 @@ export default function Hero() {
               Rapid Product Development
             </p>
           </div>
-          <h1 className="font-[family-name:var(--font-geist)] max-w-[400px] text-[rgba(255,255,255,1)] font-normal text-[56px] leading-[1.2]">
+          <h1 className="font-[family-name:var(--font-geist)] max-w-[400px] text-[rgba(255,255,255,1)] font-normal text-[clamp(2.5rem,5vw,3.5rem)] leading-[1.2]">
             From idea to market in weeks.
           </h1>
+          <Link href="/mvp-calculator" className="mt-6 inline-flex min-h-12 items-center bg-orange px-6 py-3 font-medium text-black hover:brightness-110">Estimate your MVP</Link>
         </div>
 
         <Widget

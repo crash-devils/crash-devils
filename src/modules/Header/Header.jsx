@@ -61,6 +61,7 @@ export default function Header() {
           onClick={() => setMenuOpen((prev) => !prev)}
           className="relative cursor-pointer w-[61px] h-[25px] flex items-center justify-center"
           aria-label="Open menu"
+          aria-expanded={menuOpen}
         >
           <Image
             src="/assets/burger.svg"
