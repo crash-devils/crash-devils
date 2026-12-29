@@ -1,4 +1,4 @@
-import {createHmac,timingSafeEqual} from "node:crypto";
+import {createHmac,createHash,createCipheriv,createDecipheriv,randomBytes} from "node:crypto";
 import {LIMITS} from "./contracts.mjs";
 
 export function configured(){
@@ -13,19 +13,26 @@ export function sameOrigin(request) {
  try {return new URL(origin).host===request.headers.get("host") && request.headers.get("sec-fetch-site")!=="cross-site";}catch{return false;}
 }
 const mac=s=>createHmac("sha256",process.env.ESTIMATOR_SESSION_SECRET).update(s).digest("base64url");
+const stateKey=()=>createHash("sha256").update("crashdevils-estimator-state-v2:"+process.env.ESTIMATOR_SESSION_SECRET).digest();
 export function signState(payload){
- const data=Buffer.from(JSON.stringify({version:1,exp:Date.now()+60*60*1000,...payload})).toString("base64url");
- return data+"."+mac(data);
+ const iv=randomBytes(12),cipher=createCipheriv("aes-256-gcm",stateKey(),iv);
+ const data=Buffer.concat([cipher.update(JSON.stringify({...payload,version:2,exp:Date.now()+60*60*1000}),"utf8"),cipher.final()]);
+ return ["v2",iv.toString("base64url"),data.toString("base64url"),cipher.getAuthTag().toString("base64url")].join(".");
 }
 export function verifyState(token){
- if(typeof token!=="string"||token.length>120000)return null;
+ if(typeof token!=="string"||token.length>240000)return null;
  try{
   const parts=token.split(".");
-  if(parts.length!==2)return null;const [data,signature]=parts;
-  const a=Buffer.from(signature), b=Buffer.from(mac(data));
-  if(a.length!==b.length||!timingSafeEqual(a,b))return null;
-  const v=JSON.parse(Buffer.from(data,"base64url").toString("utf8"));
-  return v.version===1&&v.exp>Date.now()&&v.scope?v:null;
+  if(parts.length!==4||parts[0]!=="v2")return null;
+  const iv=Buffer.from(parts[1],"base64url"),tag=Buffer.from(parts[3],"base64url");
+  if(iv.length!==12||tag.length!==16)return null;
+  // Canonical encoding also rejects alterations to unused base64 padding bits.
+  if(iv.toString("base64url")!==parts[1]||tag.toString("base64url")!==parts[3])return null;
+  const encrypted=Buffer.from(parts[2],"base64url");
+  if(encrypted.toString("base64url")!==parts[2])return null;
+  const decipher=createDecipheriv("aes-256-gcm",stateKey(),iv);decipher.setAuthTag(tag);
+  const v=JSON.parse(Buffer.concat([decipher.update(encrypted),decipher.final()]).toString("utf8"));
+  return v.version===2&&v.exp>Date.now()&&v.scope?v:null;
  }catch{return null;}
 }
 /** Atomic weighted fixed windows. Global cap protects the API even if clients rotate IPs. */
@@ -72,6 +79,7 @@ export function readConversation(v){
  const idea=v.idea.trim();
  if(idea.length<LIMITS.ideaMin&&!v.attachments.length)return null;
  if(!v.answers.every(a=>a&&str(a.question,300)&&str(a.answer,LIMITS.answerMax)&&a.answer.trim()))return null;
+ if(v.attachments.reduce((n,a)=>n+(typeof a?.text==="string"?a.text.length:0),0)>LIMITS.maxTotalAttachmentChars)return null;
  if(!v.attachments.every(a=>a&&str(a.name,150)&&str(a.text,LIMITS.maxAttachmentChars)&&a.text.trim()&&typeof a.summaryOnly==="boolean"&&typeof a.truncated==="boolean"))return null;
  return {idea,answers:v.answers.map(a=>({question:a.question,answer:a.answer})),attachments:v.attachments.map(a=>({name:a.name,text:a.text,summaryOnly:a.summaryOnly,truncated:a.truncated})),finalize:v.finalize===true};
 }

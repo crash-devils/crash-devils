@@ -4,7 +4,7 @@ export const HEURISTICS_NOTE = "Calculated from illustrative effort heuristics f
 export const STARTING_PRICE_NOTE = "An approximate starting point for the lean first release described below, not a discount or a quote.";
 export const BUDGET_FLOOR_SHARE = 0.3;
 export const MAX_REDUCTION_PERCENT = 70;
-export const LIMITS = {ideaMax: 4000, ideaMin: 12, maxAnswers: 6, answerMax: 1000, maxFiles: 5, maxFileBytes: 2 * 1024 * 1024, maxAttachmentChars: 6000, maxBodyBytes: 2800000};
+export const LIMITS = {ideaMax: 4000, ideaMin: 12, maxAnswers: 6, answerMax: 1000, maxFiles: 5, maxFileBytes: 2 * 1024 * 1024, maxAttachmentChars: 50000, maxTotalAttachmentChars: 100000, maxBodyBytes: 2800000};
 export const ATTACHMENT_FORMATS = ".pdf,.docx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp";
 export function budgetFloor(startingPrice) { return Math.ceil((startingPrice * BUDGET_FLOOR_SHARE - 1e-6) / 10) * 10; }
 export function isBelowFloor(startingPrice,budget) { return budget.kind==="percent" ? budget.value>MAX_REDUCTION_PERCENT : budget.value<budgetFloor(startingPrice); }

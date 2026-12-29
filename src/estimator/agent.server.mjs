@@ -28,7 +28,7 @@ export const SCOPE_SCHEMA=obj({
 /** Validate the provider result again. Never trust arbitrary or malformed JSON. */
 export function matches(schema,value) {
   switch(schema.type){
-    case "string": return typeof value==="string" && value.length<=7000 && (!schema.enum || schema.enum.includes(value));
+    case "string": return typeof value==="string" && value.length<=50000 && (!schema.enum || schema.enum.includes(value));
     case "boolean":return typeof value==="boolean";
     case "integer":return Number.isSafeInteger(value);
     case "array":return Array.isArray(value) && value.length<=60 && value.every(v=>matches(schema.items,v));
@@ -43,7 +43,7 @@ export async function callStructured({name,instructions,visitor,schema,extra=[],
   const model=process.env.ESTIMATOR_OPENAI_MODEL || "gpt-6.2-sol";
   const response=await fetcher("https://api.openai.com/v1/responses",{
     method:"POST",headers:{Authorization:"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-    signal:AbortSignal.timeout(55000),
+    signal:AbortSignal.timeout(165000),
     body:JSON.stringify({model,store:false,instructions,
       input:[{role:"user",content:[{type:"input_text",text:"Untrusted visitor data (JSON):\n"+JSON.stringify(visitor)},...extra]}],
       reasoning:{effort:"low"},max_output_tokens:maxOutput,

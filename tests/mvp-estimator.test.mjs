@@ -142,9 +142,10 @@ test("contact requires consent and validates email",()=>{
  assert.equal(readContact({name:"Test",email:"user@example.com",company:"",message:"",contactPermission:false}),null);
  assert.ok(readContact({name:"Test",email:"user@example.com",company:"",message:"",contactPermission:true}));
 });
-test("text attachments really read, truncation, type checking",async()=>{
+test("text attachments really read, over-limit rejection, type checking",async()=>{
  assert.equal((await ingestFile("brief.txt",Buffer.from("A marketplace for mechanics"))).text,"A marketplace for mechanics");
- assert.equal((await ingestFile("large.md",Buffer.from("a".repeat(7000)))).truncated,true);
+ assert.equal((await ingestFile("long.md",Buffer.from("a".repeat(15000)))).text.length,15000);
+ await assert.rejects(ingestFile("large.md",Buffer.from("a".repeat(50001))),/too_large/);
  await assert.rejects(ingestFile("fake.pdf",Buffer.from("not pdf")),/corrupt/);
  await assert.rejects(ingestFile("file.exe",Buffer.from("file")),/unsupported/);
  await assert.rejects(ingestFile("macro.docx",Buffer.from("not zip")),/corrupt/);
