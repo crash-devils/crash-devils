@@ -8,7 +8,7 @@ export default function sitemap() {
       changeFrequency: "monthly",
       priority: 1,
     },
-    ...["/mvp-development", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)].map((path) => ({
+    ...["/mvp-development", "/mvp-calculator", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)].map((path) => ({
       url: `https://crashdevils.com${path}`,
       lastModified: new Date(),
       changeFrequency: "monthly",
