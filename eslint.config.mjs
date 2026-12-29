@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prebuilt bundle, not our source:
     "public/lundvt/**",
+    "public/srp/**",
+    "demos/srp/**",
   ]),
 ]);
 

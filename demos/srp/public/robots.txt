@@ -1,0 +1,3 @@
+# Demonstration concept only: not for indexing.
+User-agent: *
+Disallow: /
