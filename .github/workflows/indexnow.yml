@@ -1,0 +1,56 @@
+name: IndexNow after production deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "src/**"
+      - "public/**"
+      - ".github/workflows/indexnow.yml"
+      - "scripts/indexnow.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout marketing website
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Wait for successful production deployment on Vercel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 36); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state // "pending"')
+            case "$state" in
+              success) echo "Vercel deployment succeeded"; exit 0 ;;
+              failure|error) echo "Vercel deployment failed"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Vercel deployment not confirmed; no URLs submitted"
+          exit 1
+      - name: Notify participating search engines
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == "workflow_dispatch" || "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            node scripts/indexnow.mjs --all
+          else
+            node scripts/indexnow.mjs "$BEFORE" "$GITHUB_SHA"
+          fi
