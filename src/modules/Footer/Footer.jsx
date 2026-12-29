@@ -146,15 +146,16 @@ export default function Footer() {
                   { label: "Home", id: "home" },
                   { label: "About", id: "about" },
                   { label: "Technology", id: "technology" },
-                  // { label: "Projects", id: "cases" },
+                  { label: "MVP Development", href: "/mvp-development" },
+                  { label: "Cases", href: "/cases" },
                   // { label: "Blog", id: "blog" },
                   { label: "Contact", id: "contact" },
                   // { label: "Privacy Policy", id: null },
                   // { label: "Terms and Condition", id: null },
-                ].map(({ label, id }) => (
+                ].map(({ label, id, href }) => (
                   <a
                     key={label}
-                    href={id ? `#${id}` : "#"}
+                    href={href ?? (id ? `#${id}` : "#")}
                     onClick={(e) => {
                       if (!id) return;
                       e.preventDefault();
