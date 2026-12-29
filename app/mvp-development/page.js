@@ -1,23 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { asJsonLd, pageMetadata, serviceStructuredData } from "@/shared/seo.mjs";
 
-const title = "Rapid MVP Development for Startups and Businesses";
+const title = "MVP Development Services for Startups";
 const description =
   "Turn your idea into a focused web, mobile or AI-powered MVP. Crash Devils helps you define scope, estimate the work, design, build, test and launch your product.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: "/mvp-development" },
-  openGraph: {
-    title: `${title} | Crash Devils`,
-    description,
-    url: "/mvp-development",
-    type: "website",
-    siteName: "Crash Devils",
-  },
-  twitter: { card: "summary_large_image", title, description },
-};
+export const metadata = pageMetadata({ title, description, path: "/mvp-development" });
 
 const offerings = [
   {
@@ -49,24 +38,12 @@ const questions = [
   { q: "Can you continue developing the product after launch?", a: "Yes. We can plan follow-up releases, provide maintenance and implement new features based on user feedback and your business goals." },
 ];
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Rapid MVP Development",
-  serviceType: "Software product development",
-  url: "https://crashdevils.com/mvp-development",
-  description,
-  provider: {
-    "@type": "Organization",
-    name: "Crash Devils",
-    url: "https://crashdevils.com/",
-  },
-};
+const structuredData = serviceStructuredData({ name: "Rapid MVP Development", description, path: "/mvp-development" });
 
 export default function MVPDevelopmentPage() {
   return (
     <main className="min-h-screen bg-[#010004] text-offwhite">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: asJsonLd(structuredData) }} />
       <section className="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(ellipse_at_75%_5%,rgba(188,74,19,0.5),transparent_58%)]">
         <div className="mx-auto max-w-[1440px] px-5 min-[1200px]:px-20">
           <header className="flex flex-wrap items-center justify-between gap-5 py-8">
@@ -90,6 +67,7 @@ export default function MVPDevelopmentPage() {
             <div className="mt-10 flex flex-wrap items-center gap-5">
               <Link href="/mvp-calculator" className="inline-flex min-h-12 items-center bg-orange px-6 py-3 font-medium text-[#101010] transition-colors hover:bg-[#ff8535]">Estimate my MVP</Link>
               <Link href="/cases" className="border-b border-white/40 py-2 text-sm transition-colors hover:border-orange hover:text-orange">View our work</Link>
+              <Link href="/mvp-development-cost" className="border-b border-white/40 py-2 text-sm transition-colors hover:border-orange hover:text-orange">MVP cost guide</Link>
             </div>
           </div>
         </div>

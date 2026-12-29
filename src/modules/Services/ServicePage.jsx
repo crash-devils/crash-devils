@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { asJsonLd, serviceStructuredData } from "@/shared/seo.mjs";
 import { CASES } from "@/modules/CasesPage/constants";
 import ServicesSection from "./ServicesSection";
 import { servicePath } from "./catalog";
@@ -11,6 +12,7 @@ export function ServiceHeader() {
       <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase sm:gap-8">
         <Link href="/services" className="hover:text-orange">Services</Link>
         <Link href="/cases" className="hover:text-orange">Cases</Link>
+        <Link href="/mvp-development-cost" className="hover:text-orange">MVP cost</Link>
         <Link href="/#contact" className="hover:text-orange">Contact</Link>
       </nav>
     </header>
@@ -42,9 +44,9 @@ export function ServicesIndex() {
 
 export default function ServicePage({ service }) {
   const relevantCases = service.cases.map(slug => CASES.find(item => item.slug === slug)).filter(Boolean);
-  const schema = { "@context": "https://schema.org", "@type": "Service", name: service.name, description: service.summary, url: "https://crashdevils.com" + servicePath(service), provider: { "@type": "Organization", name: "Crash Devils", url: "https://crashdevils.com" } };
+  const schema = serviceStructuredData({ name: service.name, description: service.summary, path: servicePath(service) });
   return <main className="min-h-screen bg-[#010004] text-offwhite">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: asJsonLd(schema) }}/>
     <section className="border-b border-white/10 bg-[radial-gradient(ellipse_at_75%_5%,rgba(188,74,19,0.5),transparent_65%)]">
       <ServiceHeader/>
       <div className="mx-auto max-w-[1440px] px-5 py-20 min-[1200px]:px-20 sm:py-28">

@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/shared/seo.mjs";
+
 export const SERVICES = [
   {
     slug: "mvp-development",
@@ -7,6 +9,7 @@ export const SERVICES = [
   {
     slug: "web-development",
     name: "Web & SaaS development",
+    seoTitle: "Web Application & SaaS Development Services",
     headline: "Web products built to solve real problems.",
     summary: "Launch a SaaS platform, marketplace, customer portal or internal tool — without paying for features you do not need.",
     deliverables: [
@@ -24,6 +27,7 @@ export const SERVICES = [
   {
     slug: "mobile-development",
     name: "Mobile app development",
+    seoTitle: "Mobile App Development for iOS & Android",
     headline: "A mobile app people can actually use.",
     summary: "Turn your idea into an iOS and Android product, with the right architecture for your first release and a plan for what comes next.",
     deliverables: [
@@ -41,6 +45,7 @@ export const SERVICES = [
   {
     slug: "ai-development",
     name: "AI integration & automation",
+    seoTitle: "AI Integration, Agent & Automation Development",
     headline: "Make AI useful inside your product.",
     summary: "Build AI-powered workflows, assistants and integrations around specific business outcomes — not AI for the sake of AI.",
     deliverables: [
@@ -58,6 +63,7 @@ export const SERVICES = [
   {
     slug: "product-development",
     name: "Product development & growth",
+    seoTitle: "Software Product Development & Engineering Support",
     headline: "Keep shipping after the first release.",
     summary: "Improve an existing product, deliver new features and keep technical debt from slowing down your business.",
     deliverables: [
@@ -77,11 +83,5 @@ export const SERVICES = [
 export const servicePath = (service) => "/" + service.slug;
 
 export function serviceMetadata(service) {
-  return {
-    title: service.name,
-    description: service.summary,
-    alternates: { canonical: servicePath(service) },
-    openGraph: { title: service.name + " | Crash Devils", description: service.summary, url: servicePath(service), type: "website", siteName: "Crash Devils" },
-    twitter: { card: "summary_large_image", title: service.name, description: service.summary },
-  };
+  return pageMetadata({ title: service.seoTitle || service.name, description: service.summary, path: servicePath(service) });
 }

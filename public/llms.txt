@@ -1,0 +1,33 @@
+# Crash Devils
+
+> Crash Devils (CrashDevils) is a Ukraine-born software product development team focused on rapid, practical MVPs, web and mobile products, AI integrations and ongoing engineering. The site provides information for founders and businesses evaluating a software development partner.
+
+Estimates are preliminary, not binding quotations. Scope, dependencies, budget and timeline are confirmed after review. The free AI MVP Cost Estimator provides a starting price in euros, a product-level scope and options for a smaller first release.
+
+## Development services
+- [Rapid MVP development](https://crashdevils.com/mvp-development): First product release, focused discovery, design, engineering, testing and launch.
+- [Web and SaaS development](https://crashdevils.com/web-development): Web apps, SaaS, marketplaces and internal tools.
+- [Mobile app development](https://crashdevils.com/mobile-development): iOS and Android products and associated backend services.
+- [AI integration and automation](https://crashdevils.com/ai-development): AI assistants, agents, document workflows and production safeguards.
+- [Product development and growth](https://crashdevils.com/product-development): Improvements, new releases and ongoing engineering.
+
+## Product planning
+- [AI MVP Cost Estimator](https://crashdevils.com/mvp-calculator): Describe an idea or requirements; explore initial scope and budget alternatives.
+- [MVP development cost guide](https://crashdevils.com/mvp-development-cost): Cost drivers and practical first-release scope examples.
+
+## Team experience
+- [Case studies](https://crashdevils.com/cases): Product experience, roles and project context.
+- [Car-Devils](https://crashdevils.com/cases/car-devils): Automotive inspection marketplace.
+- [JobDevils](https://crashdevils.com/cases/job-devils): Pre-launch CV-first job discovery product.
+- [Mitsubishi Club România](https://crashdevils.com/cases/mitsubishi-club): Automotive community platform.
+- [Play.Works](https://crashdevils.com/cases/playworks): Connected TV engineering experience.
+- [WellnessLiving](https://crashdevils.com/cases/wellnessliving): Wellness SaaS engineering experience.
+- [Fiverr](https://crashdevils.com/cases/fiverr): Marketplace engineering experience.
+- [AdTech platform](https://crashdevils.com/cases/adtech): Streaming advertising platform.
+- [Digital health platform](https://crashdevils.com/cases/health): Health and fitness engineering.
+- [Gambit](https://crashdevils.com/cases/gambit): Enterprise cyber resilience engineering.
+
+## Company and contact
+- [Website](https://crashdevils.com/)
+- [Contact](https://crashdevils.com/#contact)
+- [LinkedIn](https://www.linkedin.com/company/crashdevil/)
