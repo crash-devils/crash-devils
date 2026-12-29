@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {trackEvent} from "@/shared/analytics.mjs";
 import {ATTACHMENT_FORMATS,LIMITS,DISCLAIMER,budgetFloor} from "@/estimator/contracts.mjs";
 
 const euro=(n)=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
@@ -87,7 +88,7 @@ function Budget({baseline,onOptimize,busy}){
 function Quote({token,onClose}){
  const [contact,setContact]=useState({name:"",email:"",company:"",message:"",contactPermission:false}),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[sent,setSent]=useState(false);
  const change=(k,v)=>setContact(s=>({...s,[k]:v}));
- async function submit(e){e.preventDefault();setBusy(true);setStatus("");try{const r=await request("quote",{token,contact});if(r.kind!=="sent")throw new Error("Please try again.");setSent(true);}catch(e){setStatus(e.message);}finally{setBusy(false);}}
+ async function submit(e){e.preventDefault();setBusy(true);setStatus("");try{const r=await request("quote",{token,contact});if(r.kind!=="sent")throw new Error("Please try again.");setSent(true);trackEvent("mvp_quote_sent");}catch(e){setStatus(e.message);}finally{setBusy(false);}}
  return <section className="rounded-2xl border border-white/15 bg-[#1a191c] p-5 sm:p-6">
    <div className="flex items-center justify-between gap-4"><h3 className="text-xl">Discuss your MVP</h3><button type="button" onClick={onClose} className="text-muted hover:text-offwhite">Close</button></div>
    {sent?<p role="status" className="mt-4 text-offwhite">Your request was sent to our team. We will contact you about the next steps.</p>:<form className="mt-4 grid gap-4" onSubmit={submit}>
@@ -104,6 +105,8 @@ function Quote({token,onClose}){
 export default function Estimator(){
  const [available,setAvailable]=useState(null),[idea,setIdea]=useState(""),[started,setStarted]=useState(false),[files,setFiles]=useState([]),[answers,setAnswers]=useState([]),[question,setQuestion]=useState(null),[answer,setAnswer]=useState(""),[picked,setPicked]=useState([]),[out,setOut]=useState(null),[adjusted,setAdjusted]=useState(null),[budgetOpen,setBudgetOpen]=useState(false),[quoteOpen,setQuoteOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[copy,setCopy]=useState("");
  const fileRef=useRef([]),loading=useRef(false),end=useRef(null),generation=useRef(0);
+ const trackedOpen=useRef(false);
+ useEffect(()=>{if(!trackedOpen.current){trackedOpen.current=true;trackEvent("mvp_estimator_open");}},[]);
  useEffect(()=>{let mounted=true;fetch(API,{cache:"no-store"}).then(r=>r.json()).then(r=>{if(mounted)setAvailable(r.available===true);}).catch(()=>{if(mounted)setAvailable(false);});return()=>{mounted=false;};},[]);
  useEffect(()=>{fileRef.current=files;},[files]);
  useEffect(()=>{if(started)end.current?.scrollIntoView({behavior:"smooth",block:"end"});},[question,out,adjusted,started]);
@@ -133,13 +136,13 @@ export default function Estimator(){
     const result=await request("converse",{idea,answers:nextAnswers,attachments:readyFiles,finalize});
     setAnswers(nextAnswers);setPicked([]);setAnswer("");
     if(result.kind==="question"){setQuestion(result.question);setOut(null);}
-    else if(result.kind==="estimate"){setQuestion(null);setOut(result);setAdjusted(null);setQuoteOpen(false);setBudgetOpen(false);}
+    else if(result.kind==="estimate"){trackEvent("mvp_estimate_completed");setQuestion(null);setOut(result);setAdjusted(null);setQuoteOpen(false);setBudgetOpen(false);}
     else if(result.kind==="rejected"){setError(result.message);setStarted(false);setAnswers([]);setQuestion(null);}
     else throw new Error("Please try again.");
    }catch(e){setError(e.message);}finally{loading.current=false;setBusy(false);}
  }
  function answerQuestion(){let value=[...picked,answer.trim()].filter(Boolean).join("; ");if(!value&&readyFiles.length)value="Refer to attached requirements.";if(!value||!question)return;run([...answers,{question:question.text,answer:value.slice(0,LIMITS.answerMax)}]);}
- async function optimize(budget){if(!out||loading.current)return;loading.current=true;setBusy(true);setError("");try{const result=await request("optimize",{token:out.token,budget});if(result.kind==="optimized"){setAdjusted(result);setQuoteOpen(false);}else setError(result.message||"Please check your target.");}catch(e){setError(e.message);}finally{setBusy(false);loading.current=false;}}
+ async function optimize(budget){if(!out||loading.current)return;loading.current=true;setBusy(true);setError("");try{const result=await request("optimize",{token:out.token,budget});if(result.kind==="optimized"){trackEvent("mvp_budget_optimized");setAdjusted(result);setQuoteOpen(false);}else setError(result.message||"Please check your target.");}catch(e){setError(e.message);}finally{setBusy(false);loading.current=false;}}
  function reset(){generation.current++;setStarted(false);setIdea("");setFiles([]);fileRef.current=[];setAnswers([]);setQuestion(null);setAnswer("");setPicked([]);setOut(null);setAdjusted(null);setBudgetOpen(false);setQuoteOpen(false);setError("");}
  const visible=adjusted?.optimization?.estimate||out?.estimate;
  const token=adjusted?.adjustedToken||out?.token;

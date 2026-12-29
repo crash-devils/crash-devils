@@ -18,7 +18,9 @@ export default function MobileMenu({ isOpen, onClose }) {
 
   return (
     <div
-      className={`fixed top-0 left-0 right-0 z-40 bg-[rgba(1,0,4,1)] px-6 pb-12 transition-transform duration-300 ease-in-out ${
+      inert={!isOpen}
+      aria-hidden={!isOpen}
+      className={`fixed top-0 left-0 right-0 z-40 max-h-[100dvh] overflow-y-auto bg-[rgba(1,0,4,1)] px-6 pb-12 transition-transform duration-300 ease-in-out ${
         isOpen ? "translate-y-0" : "-translate-y-full"
       }`}
     >
@@ -38,7 +40,7 @@ export default function MobileMenu({ isOpen, onClose }) {
             key={label}
             href={href ?? "#"}
             onClick={(e) => handleClick(e, href)}
-            className="font-[family-name:var(--font-geist-mono)] text-[rgba(248,239,239,1)] text-2xl uppercase tracking-wide hover:opacity-75 transition-opacity cursor-pointer"
+            className="font-[family-name:var(--font-geist-mono)] text-[rgba(248,239,239,1)] text-xl sm:text-2xl uppercase tracking-wide hover:opacity-75 transition-opacity cursor-pointer"
           >
             / {label}
           </Link>

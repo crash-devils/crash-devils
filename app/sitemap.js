@@ -1,3 +1,4 @@
+import { SERVICES, servicePath } from "@/modules/Services/catalog";
 import { CASES } from "@/modules/CasesPage/constants";
 
 export default function sitemap() {
@@ -8,7 +9,7 @@ export default function sitemap() {
       changeFrequency: "monthly",
       priority: 1,
     },
-    ...["/mvp-development", "/mvp-calculator", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)].map((path) => ({
+    ...["/services", ...SERVICES.map(servicePath), "/mvp-calculator", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)].map((path) => ({
       url: `https://crashdevils.com${path}`,
       lastModified: new Date(),
       changeFrequency: "monthly",

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import Button from "@/shared/components/Button";
+import { trackEvent } from "@/shared/analytics.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,6 +21,8 @@ export default function Dialog({
   titleLabel = "Subject",
   descriptionLabel = "Message",
 }) {
+  const id = useId();
+  const dialogRef = useRef(null);
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
@@ -40,25 +43,36 @@ export default function Dialog({
       setDescription("");
       setEmailError("");
       setSubmitted(false);
+      setServerError("");
     }
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    dialogRef.current?.querySelector("input")?.focus();
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
     };
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !loading) onClose();
+      if (e.key === "Tab") {
+        const elements = [...(dialogRef.current?.querySelectorAll("button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href]") || [])];
+        const first = elements[0], last = elements[elements.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, loading]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -73,13 +87,14 @@ export default function Dialog({
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, subject, message: description }),
+        body: JSON.stringify({ kind: "contact", email: email.trim(), subject, message: description }),
       });
-      if (!res.ok) {
-        const data = await res.json();
+      const data = await res.json();
+      if (!res.ok || data.success !== true) {
         setServerError(data.error || "Something went wrong. Please try again.");
       } else {
         setSubmitted(true);
+        trackEvent("contact_request_sent");
       }
     } catch {
       setServerError("Failed to send. Please try again.");
@@ -93,17 +108,20 @@ export default function Dialog({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={loading ? undefined : onClose}
     >
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
       <div
+        ref={dialogRef}
+        role="dialog" aria-modal="true" aria-labelledby={id + "-title"}
         className="relative w-full max-w-[520px] max-h-[90vh] overflow-y-auto bg-[rgba(26,26,29,1)] border border-[rgba(248,239,239,0.1)] rounded-2xl p-8 max-[600px]:p-5 flex flex-col gap-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           onClick={onClose}
+          disabled={loading}
           aria-label="Close dialog"
           className="absolute top-5 right-5 text-[rgba(168,168,168,1)] hover:text-[rgba(248,239,239,1)] transition-colors cursor-pointer"
         >
@@ -124,13 +142,13 @@ export default function Dialog({
               Contact Us
             </p>
           </div>
-          <h2 className="font-[family-name:var(--font-geist)] text-[32px] max-[600px]:text-[24px] font-normal text-[rgba(255,255,255,1)] leading-[1.1]">
+          <h2 id={id + "-title"} className="font-[family-name:var(--font-geist)] text-[32px] max-[600px]:text-[24px] font-normal text-[rgba(255,255,255,1)] leading-[1.1]">
             {title}
           </h2>
         </div>
 
         {submitted ? (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
+          <div role="status" className="flex flex-col items-center gap-3 py-6 text-center">
             <p className="font-[family-name:var(--font-geist)] text-[18px] text-[rgba(248,239,239,1)]">
               Message sent!
             </p>
@@ -145,9 +163,10 @@ export default function Dialog({
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Email */}
             <div className="flex flex-col gap-2">
-              <label className={labelClass}>/ {emailLabel}</label>
+              <label htmlFor={id + "-email"} className={labelClass}>/ {emailLabel}</label>
               <input
-                type="text"
+                id={id + "-email"}
+                type="email" required maxLength={254} autoComplete="email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -157,7 +176,7 @@ export default function Dialog({
                 className={`${inputClass} ${emailError ? "border-red-500/60 focus:border-red-500/60" : ""}`}
               />
               {emailError && (
-                <p className="font-[family-name:var(--font-geist)] text-[12px] text-red-400">
+                <p role="alert" className="font-[family-name:var(--font-geist)] text-[12px] text-red-400">
                   {emailError}
                 </p>
               )}
@@ -165,9 +184,10 @@ export default function Dialog({
 
             {/* Subject / Title */}
             <div className="flex flex-col gap-2">
-              <label className={labelClass}>/ {titleLabel}</label>
+              <label htmlFor={id + "-subject"} className={labelClass}>/ {titleLabel}</label>
               <input
-                type="text"
+                id={id + "-subject"}
+                type="text" maxLength={160}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="What's this about?"
@@ -177,8 +197,9 @@ export default function Dialog({
 
             {/* Description */}
             <div className="flex flex-col gap-2">
-              <label className={labelClass}>/ {descriptionLabel}</label>
+              <label htmlFor={id + "-message"} className={labelClass}>/ {descriptionLabel}</label>
               <textarea
+                id={id + "-message"} required maxLength={3000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Tell us about your project..."
@@ -188,10 +209,11 @@ export default function Dialog({
             </div>
 
             {serverError && (
-              <p className="font-[family-name:var(--font-geist)] text-[12px] text-red-400">
+              <p role="alert" className="font-[family-name:var(--font-geist)] text-[12px] text-red-400">
                 {serverError}
               </p>
             )}
+            <p className="text-xs text-muted">Or email <a className="underline hover:text-offwhite" href="mailto:info@crashdevils.com">info@crashdevils.com</a>.</p>
             <Button variant="light" type="submit" className="mt-2 w-full h-[46px] p-0!" disabled={loading}>
               {loading ? "Sending..." : "Send Message"}
             </Button>
