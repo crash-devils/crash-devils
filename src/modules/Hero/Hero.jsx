@@ -15,8 +15,7 @@ export default function Hero() {
     >
       <div className="flex justify-end">
         <p className="max-w-73 font-normal font-[family-name:var(--font-geist)] text-[rgba(255,255,255,1)] text-[16px] text-right leading-relaxed">
-          Ukraine-born engineering team with 10+ years of experience. We build
-          web, mobile, and AI-powered products around real business needs.
+          Ukraine-born product development team with 10+ years of engineering experience. We build MVPs, web, mobile and AI-powered products for businesses in Europe and beyond.
         </p>
       </div>
       <div className="flex flex-col gap-5">
@@ -33,7 +32,7 @@ export default function Hero() {
         <div>
           <div className="bg-[rgba(248,239,239,0.1)] border-l-2 border-[rgba(171,171,171,1)] mb-4 w-fit h-6 px-2 flex justify-center items-center">
             <p className="font-[family-name:var(--font-geist-mono)] font-normal text-[rgba(255,255,255,1)] text-xs uppercase tracking-widest">
-              Rapid Product Development
+              Rapid MVP & Product Development
             </p>
           </div>
           <h1 className="font-[family-name:var(--font-geist)] max-w-[400px] text-[rgba(255,255,255,1)] font-normal text-[clamp(2.5rem,5vw,3.5rem)] leading-[1.2]">

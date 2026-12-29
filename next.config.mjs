@@ -5,7 +5,10 @@ const phrDemoOrigin = process.env.PHR_DEMO_ORIGIN?.replace(/\/+$/, "");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
-    return [{ source: "/srp/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    // Proposal demos stay accessible by direct link but are not marketing pages.
+    return ["/srp/:path*", "/lundvt/:path*", "/phr_demo/:path*", "/api/:path*"].map(source => ({
+      source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    }));
   },
   async rewrites() {
     // Case studies are static pages: public/cases/<slug>/index.html

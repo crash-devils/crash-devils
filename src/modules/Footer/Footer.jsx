@@ -148,6 +148,7 @@ export default function Footer() {
                   { label: "Services", href: "/services" },
                   { label: "MVP Development", href: "/mvp-development" },
                   { label: "MVP Calculator", href: "/mvp-calculator" },
+                  { label: "MVP Cost Guide", href: "/mvp-development-cost" },
                   { label: "Cases", href: "/cases" },
                   // { label: "Blog", id: "blog" },
                   { label: "Contact", id: "contact" },

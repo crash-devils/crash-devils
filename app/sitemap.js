@@ -1,19 +1,10 @@
 import { SERVICES, servicePath } from "@/modules/Services/catalog";
 import { CASES } from "@/modules/CasesPage/constants";
+import { SITE_URL } from "@/shared/seo.mjs";
 
 export default function sitemap() {
-  return [
-    {
-      url: "https://crashdevils.com",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    ...["/services", ...SERVICES.map(servicePath), "/mvp-calculator", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)].map((path) => ({
-      url: `https://crashdevils.com${path}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    })),
-  ];
+  // Avoid invented last-modified timestamps. Add dates only when a reliable
+  // content-level update date is maintained.
+  const paths = ["/", "/services", ...SERVICES.map(servicePath), "/mvp-calculator", "/mvp-development-cost", "/cases", ...CASES.map(({ slug }) => `/cases/${slug}`)];
+  return paths.map((path) => ({ url: SITE_URL + path }));
 }

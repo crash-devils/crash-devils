@@ -175,7 +175,7 @@ export default function Estimator(){
     <div className="mvp-no-print mt-7 space-y-4"><div className="flex flex-wrap gap-3"><button type="button" className={primary} disabled={busy} onClick={()=>setQuoteOpen(v=>!v)}>Discuss my MVP</button><button type="button" className={secondary} disabled={busy} onClick={()=>setBudgetOpen(v=>!v)}>My budget is lower</button><button type="button" className={secondary} onClick={copyEstimate}>Copy summary</button><button type="button" className={secondary} onClick={()=>window.print()}>Print / Save PDF</button><button type="button" className={secondary} disabled={busy} onClick={()=>{setStarted(false);setOut(null);setAdjusted(null);setQuestion(null);setAnswers([]);setError("");}}>Revise idea</button></div>{copy&&<p role="status" className="text-xs text-muted">{copy}</p>}{budgetOpen&&<Budget baseline={out.estimate.startingPrice} onOptimize={optimize} busy={busy}/>}
     {quoteOpen&&<Quote key={token} token={token} onClose={()=>setQuoteOpen(false)}/>}</div></>}
     <div ref={end}/></main>}
-   <footer className="mvp-no-print px-5 py-5 text-center text-xs text-muted"><Link href="/" className="hover:text-offwhite">Crashdevils.com</Link> · <a href="mailto:info@crashdevils.com" className="hover:text-offwhite">Contact</a></footer>
+   <footer className="mvp-no-print px-5 py-5 text-center text-xs text-muted"><Link href="/" className="hover:text-offwhite">Crashdevils.com</Link> · <Link href="/mvp-development-cost" className="hover:text-offwhite">MVP cost guide</Link> · <a href="mailto:info@crashdevils.com" className="hover:text-offwhite">Contact</a></footer>
   </div>
  </div>;
 }
