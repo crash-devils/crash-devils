@@ -10,9 +10,9 @@ export default function Technology() {
               Technologies We Work With
             </p>
           </div>
-          <h1 className="font-[family-name:var(--font-geist)] text-[32px] font-normal text-[rgba(255,255,255,1)]">
+          <h2 className="font-[family-name:var(--font-geist)] text-[32px] font-normal text-[rgba(255,255,255,1)]">
             Modern Technology. Future-Proof Solutions.
-          </h1>
+          </h2>
           <p className="font-[family-name:var(--font-geist)] text-[16px] font-normal text-[rgba(168,168,168,1)]">
             We use proven technologies to build secure, scalable, and
             high-performance digital products tailored to your business needs.
