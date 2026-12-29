@@ -1,0 +1,13 @@
+#cd-analytics { position: fixed; left: 16px; bottom: 16px; z-index: 9999; max-width: min(390px, calc(100vw - 32px)); color: #fefefe; font: 13px/1.5 system-ui, sans-serif; text-align: left; }
+#cd-analytics [hidden], #cd-analytics[hidden] { display: none !important; }
+#cd-analytics .cd-analytics-panel { background: #17171b; border: 1px solid #525158; border-radius: 12px; padding: 18px; box-shadow: 0 8px 32px #0008; }
+#cd-analytics strong { display: block; font-size: 15px; }
+#cd-analytics p { margin: 8px 0; color: #d3d3d6; font: inherit; }
+#cd-analytics a { color: #ffad70; text-decoration: underline; }
+#cd-analytics .cd-analytics-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#cd-analytics button { color: #fff; background: #242429; border: 1px solid #73737b; padding: 9px 12px; font: inherit; border-radius: 6px; cursor: pointer; }
+#cd-analytics .cd-analytics-actions button { flex: 1 1 140px; min-height: 42px; }
+#cd-analytics button:hover { border-color: #ed640c; }
+#cd-analytics button:focus-visible, #cd-analytics a:focus-visible { outline: 2px solid #ffad70; outline-offset: 3px; }
+#cd-analytics .cd-analytics-settings { padding: 5px 9px; font-size: 11px; }
+@media print { #cd-analytics { display:none !important; } }
