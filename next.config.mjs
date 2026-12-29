@@ -4,16 +4,25 @@ const phrDemoOrigin = process.env.PHR_DEMO_ORIGIN?.replace(/\/+$/, "");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async headers() {
+    return [{ source: "/srp/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
   async rewrites() {
     // Case studies are static pages: public/cases/<slug>/index.html
     const cases = { source: "/cases/:slug", destination: "/cases/:slug/index.html" };
     // Lund redesign concept: a prebuilt single-page app in public/lundvt. Real files (assets,
     // favicon) are served first, every other path gets index.html and is routed on the client.
     const lundvt = { source: "/lundvt/:path*", destination: "/lundvt/index.html" };
-    if (!phrDemoOrigin) return [cases, lundvt];
+    // SRP proposal demo: explicit SPA routes only; missing assets keep returning 404.
+    const srp = [
+      { source: "/srp", destination: "/srp/index.html" },
+      { source: "/srp/:section(apply|mysrp|resources|conference|admin|rpc)", destination: "/srp/index.html" },
+    ];
+    if (!phrDemoOrigin) return [cases, lundvt, ...srp];
     return [
       cases,
       lundvt,
+      ...srp,
       // The trailing slash matters: without it the demo and Next.js redirect to each other forever.
       { source: "/phr_demo", destination: `${phrDemoOrigin}/phr_demo/` },
       { source: "/phr_demo/:path*", destination: `${phrDemoOrigin}/phr_demo/:path*` },
