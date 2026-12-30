@@ -267,6 +267,20 @@ export default function Footer() {
             <p className="font-[family-name:var(--font-geist-mono)] text-[11px] text-[rgba(168,168,168,1)] uppercase tracking-wider">
               © 2026 CRASHDEVILS. ALL RIGHTS RESERVED.
             </p>
+            <a
+              href="https://techbehemoths.com/company/crashdevils"
+              target="_blank"
+              rel="noopener"
+              data-techbehemoths-verification=""
+              className="mt-4 inline-flex w-fit items-center rounded-md bg-white px-3 py-2 hover:opacity-90 transition-opacity"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- Official external verification badge. */}
+              <img
+                src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+                alt="TechBehemoths Verification"
+                className="block h-auto w-[120px]"
+              />
+            </a>
           </div>
         </div>
       </div>
