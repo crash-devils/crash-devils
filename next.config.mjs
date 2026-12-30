@@ -33,6 +33,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/cases/:slug/index.html", destination: "/cases/:slug", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       { source: "/contacts", destination: "/#contact", permanent: true },
       { source: "/contacts-page", destination: "/#contact", permanent: true },
